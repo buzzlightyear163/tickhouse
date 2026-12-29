@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tickhouse</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Call the next candle. Five free games on live memecoin charts, with the best players paid in SOL every hour.">
+<meta property="og:title" content="Tickhouse"><meta property="og:description" content="Call the next candle. Five free games on live memecoin charts, with the best players paid in SOL every hour."><meta property="og:image" content="https://tickhouse.vercel.app/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg"><link rel="preload" href="archivo.woff2" as="font" crossorigin><link rel="stylesheet" href="style.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="chip" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#3568ff"/><circle cx="20" cy="20" r="10.500" fill="none" stroke="#fff" stroke-width="2.500"/><path d="M20 3v6M20 31v6M3 20h6M31 20h6" stroke="#fff" stroke-width="4"/></symbol></defs></svg>
+
+<div class="app">
+<nav class="rail" aria-label="Games">
+<a href="#lobby" class="on" aria-label="Lobby"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></a><i></i>
+<a href="#candle" aria-label="Next Candle"><svg viewBox="0 0 24 24"><path d="M8 3v4M8 17v4M16 5v4M16 15v5"/><rect x="5" y="7" width="6" height="10" rx="1.500"/><rect x="13" y="9" width="6" height="6" rx="1.500"/></svg></a>
+<a href="#grid" aria-label="Grid"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></a>
+<a href="#cash" aria-label="Cash Out"><svg viewBox="0 0 24 24"><path d="M5 20v-5M10 20v-8M15 20V9M20 20V4"/></svg></a>
+<a href="#range" aria-label="Range"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 19h18M4 12l4-2 4 4 4-4 4 2"/></svg></a>
+<a href="#brk" aria-label="Breakout"><svg viewBox="0 0 24 24"><path d="M4 4h16M4 20h16"/><circle cx="12" cy="12" r="3"/></svg></a>
+<i></i>
+<a href="#board" aria-label="Leaderboard"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 1.500 5 4 5M16 6h4c0 3-1.500 5-4 5M12 14v4M8 20h8"/></svg></a>
+</nav>
+
+<main>
+<header class="top"><a href="#lobby" class="logo f" aria-label="Tickhouse, lobby"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1L33 13v17a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V13z" fill="#3568ff"/><path d="M17 9v19" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><rect x="12" y="14" width="10" height="10" rx="2" fill="#fff"/></svg>Tickhouse</a>
+<div class="bal" aria-label="Your free chips"><svg aria-hidden="true"><use href="#chip"/></svg><span id="bal">1,000</span></div><button class="btn" id="wallet">Connect</button></header>
+
+<section id="v-lobby">
+<div class="hero"><div class="stage">
+<img src="hero.webp" alt="">
+<div class="say"><h1>Call the next candle.</h1><p>Five quick games on live memecoin charts. The chips are free. Every hour the best players are paid in SOL.</p><a class="btn" href="#candle">Play now</a></div></div>
+<div class="pot"><div><p class="dim">This hour's pot</p><b class="f" id="pot">0.00 SOL</b></div>
+<p class="sm">70% of the creator fees. The three players furthest ahead when the hour ends in <b id="left"></b> split it.</p>
+<ol id="top3"></ol><a class="btn" href="#board" style="background:var(--lift)">Leaderboard</a></div></div>
+
+<div class="hd"><h2>Games</h2><span class="dim sm" id="count"></span></div>
+<div class="cards">
+<a class="card" href="#candle"><img src="candle.webp" alt=""><span><h3>Next Candle</h3><small>Green or red when the timer ends</small></span></a>
+<a class="card" href="#grid"><img src="grid.webp" alt=""><span><h3>Grid</h3><small>Pick a box the price will pass through</small></span></a>
+<a class="card" href="#cash"><img src="cash.webp" alt=""><span><h3>Cash Out</h3><small>Ride the move and get out in time</small></span></a>
+<a class="card" href="#range"><img src="range.webp" alt=""><span><h3>Range</h3><small>Draw a range the price stays inside</small></span></a>
+<a class="card" href="#brk"><img src="brk.webp" alt=""><span><h3>Breakout</h3><small>Which side does the price hit first</small></span></a>
+</div>
+<div class="hd"><h2>Coins in play</h2></div><div class="live" id="live"></div></section>
+
+<section id="v-game" hidden><div class="game"><div class="ctl"><h2 id="gname"></h2><p class="dim" id="gtext"></p>
+<div class="guest" id="guest">You're practising. <button id="wallet2">Connect a wallet</button> to play for the pot.</div>
+<div><p class="sm dim" style="margin-bottom:6px" id="slabel"></p><div class="seg" id="stake"></div></div>
+<div id="opts"></div><div class="play" id="play"></div>
+<div class="pay"><span class="dim">If you win</span><b id="pay"></b></div>
+<div><p class="sm dim" style="margin-bottom:8px" id="lname"></p><div class="last" id="last"></div></div>
+<p class="sm dim" style="margin-top:auto">Chips are free. They can't be bought or cashed out.</p></div>
+<div class="view"><div class="coins" id="coins"></div><div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Live price chart"></canvas><div id="boxes" hidden></div><b class="x f" id="bigx" hidden></b></div><div class="msg" id="msg" role="status"></div></div></div></section>
+
+<section id="v-board" hidden class="page" style="max-width:none"><h1>Leaderboard</h1><p>Everyone starts the hour with 1,000 chips. The three players furthest ahead split the pot when it ends in <b id="left2"></b>.</p>
+<div class="split"><div><table class="tbl"><thead><tr><th>Place</th><th>Player</th><th>Rounds</th><th>Chips won</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div><div class="potbox"><span class="dim">This hour's pot</span><b class="f" id="pot2">0.00 SOL</b><p class="sm" style="margin:0">First place gets 50%, second 30% and third 20%. You need ten rounds and more chips than you were given.</p></div><h2>Paid out</h2><div id="past"></div></div></div></section>
+
+<section id="v-how" hidden class="page"><h1>How it works</h1><p>Every game runs on a live memecoin price. You put free chips on what it does next. The next hour everyone starts over with 1,000 chips.</p>
+<h2>Next Candle</h2><p>Will the next 15-second candle close green or red? A right call pays 1.92x. If it closes exactly where it opened you get your chips back.</p>
+<h2>Grid</h2><p>Pick up to five boxes ahead of the price. Each box covers four seconds and one slice of price, and pays the number on it if the price passes through.</p>
+<h2>Cash Out</h2><p>Go long or short with very high leverage. Your multiplier moves with every tick. Take it whenever you like, before it reaches zero. After 60 seconds it's cashed out for you, and 10x is the most it can pay. The price two seconds after you press is the one that counts.</p>
+<h2>Range</h2><p>Set a ceiling and a floor. If the price stays between them for 15 seconds you win, and a tighter range pays more.</p>
+<h2>Breakout</h2><p>Pick a direction and how far the price has to run. You win if it gets there before it falls back to your stop. If neither happens in 40 seconds you get your chips back.</p>
+<h2>The pot</h2><p>70% of the coin's creator fees go to the pot, and it's paid every hour. The ranking counts the chips you've won, minus any you were given. Out of chips? Take another 1,000 and keep playing, but they count against your score. A pot under 0.03 SOL moves to the next hour.</p>
+<h2>Where the prices come from</h2><p>Each second's price is the average of the last three one-second closes on OKX's perpetual markets. Anyone can look up the same prices afterwards. A round opens three seconds after you press, so nobody can play on a price they've already seen.</p>
+<h2>The odds</h2><p>You always see the multiplier before you play. They were set by simulating 800,000 price paths and return about 95 of every 100 chips. How far apart the lines are depends on how much the coin has moved in the last few minutes.</p>
+<h2>Your wallet</h2><p>Connecting asks for a signature to prove the wallet is yours. It's free, it isn't a transaction, and Tickhouse never asks to move anything.</p></section>
+<footer class="links"><a href="#how">How it works</a><a href="#board">Leaderboard</a><a id="xlink" hidden target="_blank" rel="noopener">X</a><button id="ca" hidden></button></footer>
+</main></div><div id="toast" role="status" hidden></div>
+<script src="config.js"></script><script type="module" src="app.js"></script></body></html>

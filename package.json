@@ -1,0 +1,14 @@
+{
+ "name": "tickhouse",
+ "private": true,
+ "type": "module",
+ "scripts": { "test": "node --test test/*.test.js" },
+ "engines": { "node": "22.x" },
+ "dependencies": {
+  "@pump-fun/pump-sdk": "^4.3.2",
+  "@solana/spl-token": "^0.4.15",
+  "@solana/web3.js": "^1.99.0",
+  "@vercel/blob": "^2",
+  "bs58": "^6.0.0"
+ }
+}

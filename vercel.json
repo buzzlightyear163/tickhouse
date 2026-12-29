@@ -1,0 +1,9 @@
+{
+ "cleanUrls": true,
+ "outputDirectory": "public",
+ "buildCommand": "",
+ "regions": ["fra1"],
+ "functions": { "api/*.js": { "maxDuration": 120 } },
+ "crons": [{ "path": "/api/pay", "schedule": "* * * * *" }],
+ "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "X-Frame-Options", "value": "DENY" }, { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }] }]
+}
