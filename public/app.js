@@ -26,8 +26,8 @@ let tt; const toast = t => { $("toast").textContent = t; $("toast").hidden = fal
 const say = (t, c = "") => { if (said === t + c) return; said = t + c; $("hmsg").textContent = t; $("msg").textContent = t; $("msg").className = "msg " + c; };
 const api = async b => { const r = await fetch("/api/play", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tok, ...b }) }).catch(() => null), j = await r?.json().catch(() => null); if (!r?.ok) { const e = new Error(j?.error || "No connection. Try again."); e.code = r?.status; if (e.code === 401 && b.op !== "login") logout(); throw e; } return j; };
 const sync = j => { if (j.chips != null) chips = j.chips; if (j.refills != null) refills = j.refills; if (j.state) state = j.state; paintBal(); };
-let shownBal = null, balT; const paintBal = () => { // counts up or down to the new number
-  cancelAnimationFrame(balT); const from = shownBal ?? chips, to = chips, t0 = performance.now(); if (calm || from === to || document.hidden) { shownBal = to; $("bal").textContent = num(to); return; }
+let shownBal = null, balT, balE; const paintBal = () => { // counts up or down to the new number
+  cancelAnimationFrame(balT); clearTimeout(balE); balE = setTimeout(() => { cancelAnimationFrame(balT); shownBal = chips; $("bal").textContent = num(chips); }, 1000); const from = shownBal ?? chips, to = chips, t0 = performance.now(); if (calm || from === to || document.hidden) { shownBal = to; $("bal").textContent = num(to); return; }
   const f = t => { const k = Math.min(1, (t - t0) / 800), e = 1 - (1 - k) ** 3; shownBal = Math.round(from + (to - from) * e); $("bal").textContent = num(shownBal); if (k < 1) balT = requestAnimationFrame(f); }; balT = requestAnimationFrame(f); };
 
 // ---- sound, made in the browser. It can only start after a press, and the button in the top bar turns it off
