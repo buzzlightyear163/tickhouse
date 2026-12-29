@@ -41,14 +41,17 @@
 <section><div class="hd"><h2>Where the fees go</h2></div><div class="flow"><div><span>Creator fees collected</span><b class="f" id="f1">0.00 SOL</b></div><div><span>In the pot now</span><b class="f" id="f2">0.00 SOL</b></div><div><span>Paid to players</span><b class="f" id="f3">0.00 SOL</b></div><p>Every trade of $TICKHOUSE pays a creator fee, and <span class="share">70</span>% of it goes straight to the pot. More trading, bigger pot.</p><a class="btn" id="buy2" hidden target="_blank" rel="noopener">Buy on LaunchLab</a></div></section></div>
 <div class="hd"><h2>Coins in play</h2></div><div class="live" id="live"></div></section>
 
-<section id="v-game" hidden><div class="game"><div class="ctl"><h2 id="gname"></h2><p class="dim" id="gtext"></p>
+<section id="v-game" hidden><div class="table"><div class="game"><div class="ctl"><div class="art"><img id="gart" alt=""><h2 id="gname"></h2></div><p class="dim" id="gtext"></p>
 <div class="guest" id="young" hidden>This wallet is too new to win the pot. It needs to be a week old with ten transactions. You can still play.</div><div class="guest" id="guest">You're practising. <button id="wallet2">Connect a wallet</button> to play for the pot.</div>
 <div><p class="sm dim" style="margin-bottom:6px" id="slabel"></p><div class="seg" id="stake"></div></div>
 <div id="opts"></div><div class="play" id="play"></div>
-<div class="pay"><span class="dim">If you win</span><b id="pay"></b></div>
+<div class="pay"><span class="dim" id="payl">If you win</span><b id="pay"></b></div>
 <div><p class="sm dim" style="margin-bottom:8px" id="lname"></p><div class="last" id="last"></div></div>
 <p class="sm dim" style="margin-top:auto">Chips are free. They can't be bought or cashed out.</p></div>
-<div class="view"><div class="coins" id="coins"></div><div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Live price chart"></canvas><div id="boxes" hidden></div><b class="x f" id="bigx" hidden></b></div><div class="msg" id="msg" role="status"></div><button class="btn share-b" id="shareb" hidden>Share this win</button></div></div></section>
+<div class="view"><div class="coins" id="coins"></div><div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Live price chart"></canvas><div id="boxes" hidden></div><b class="x f" id="bigx" hidden></b></div><div class="msg" id="msg" role="status"></div><button class="btn share-b" id="shareb" hidden>Share this win</button></div></div>
+<aside class="side"><section class="box"><div class="bh"><h3>Your session</h3><b class="f" id="snet">0</b></div><svg id="sline" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg><dl><div><dt>Rounds</dt><dd id="srounds">0</dd></div><div><dt>Won</dt><dd id="swon">–</dd></div><div><dt>Best win</dt><dd id="sbest">–</dd></div></dl><ol id="smine"></ol></section>
+<section class="box grow"><div class="bh"><h3>This hour</h3><span class="dim" id="left3"></span></div><p class="potl"><span class="dim">Pot</span><b class="f" id="pot3">0.00 SOL</b></p><ol id="top5"></ol><h3 class="lr">Latest rounds</h3><ol id="feed2"></ol><a href="#board">See the full leaderboard</a></section></aside></div>
+<div class="under"><section class="how"><h2 id="hname"></h2><ol id="hsteps"></ol></section><section><h2>More games</h2><div class="more" id="more"></div></section></div></section>
 
 <section id="v-board" hidden class="page" style="max-width:none"><h1>Leaderboard</h1><p>Everyone starts the hour with 1,000 chips. The three players furthest ahead split the pot when it ends in <b id="left2"></b>.</p>
 <div class="split"><div><table class="tbl"><thead><tr><th>Place</th><th>Player</th><th>Rounds</th><th>Chips won</th></tr></thead><tbody id="rows"></tbody></table></div>
