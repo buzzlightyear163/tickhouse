@@ -22,7 +22,7 @@ const money = p => { if (!(p > 0)) return "–"; if (p >= 1) return "$" + p.toFi
 
 // ---- small helpers
 let tt; const toast = t => { $("toast").textContent = t; $("toast").hidden = false; clearTimeout(tt); tt = setTimeout(() => $("toast").hidden = true, 3500); };
-const say = (t, c = "") => { if (said === t + c) return; said = t + c; $("msg").textContent = t; $("msg").className = "msg " + c; };
+const say = (t, c = "") => { if (said === t + c) return; said = t + c; $("hmsg").textContent = t; $("msg").textContent = t; $("msg").className = "msg " + c; };
 const api = async b => { const r = await fetch("/api/play", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tok, ...b }) }).catch(() => null), j = await r?.json().catch(() => null); if (!r?.ok) { const e = new Error(j?.error || "No connection. Try again."); e.code = r?.status; if (e.code === 401 && b.op !== "login") logout(); throw e; } return j; };
 const sync = j => { if (j.chips != null) chips = j.chips; if (j.refills != null) refills = j.refills; if (j.state) state = j.state; paintBal(); };
 const paintBal = () => { $("bal").textContent = num(chips); };
@@ -35,29 +35,33 @@ async function connect() {
   if (!p) { if (/iphone|ipad|android/i.test(navigator.userAgent)) location.href = `https://phantom.app/ul/browse/${encodeURIComponent(location.href)}?ref=${encodeURIComponent(location.origin)}`; else toast("No Solana wallet found in this browser. Install Phantom, Solflare or Backpack."); return; }
   if (round) return toast("Finish this round first");
   try { const c = await p.connect(), w = (c?.publicKey || p.publicKey).toString(), time = new Date(now()).toISOString(), s = await p.signMessage(new TextEncoder().encode(`Tickhouse\nSign to play. This is free and is not a transaction.\n\nWallet: ${w}\nTime: ${time}`), "utf8");
-    const j = await api({ op: "login", w, time, sig: b64(s.signature || s) }); tok = j.tok; me = w; store.set("th.tok", tok); store.set("th.w", w); await resume(); } catch (e) { toast(e.code === 4001 ? "The wallet request was cancelled" : e.message || "The wallet didn't connect"); }
+    const j = await api({ op: "login", w, time, sig: b64(s.signature || s) }); tok = j.tok; me = w; store.set("th.tok", tok); store.set("th.w", w); await resume(); age(); } catch (e) { toast(e.code === 4001 ? "The wallet request was cancelled" : e.message || "The wallet didn't connect"); }
   chrome();
 }
 function logout() { tok = state = me = null; store.set("th.tok", null); store.set("th.w", null); round = null; chips = R.START; refills = 0; paintBal(); chrome(); }
+let grown = true; const age = async () => { if (!tok) return; try { grown = (await api({ op: "check" })).ok; } catch { grown = true; } paint(); };
 async function resume() { if (!tok) return; try { const j = await api({ op: "me" }); state = null; sync(j); round = j.bet ? { ...j.bet, live: true } : null; if (round) { game = round.g; coin = round.m; location.hash = game; route(); } } catch (e) { if (e.code !== 401) toast(e.message); } }
 
 // ---- playing
+const quick = side => { if (round || busy) return; game = "candle"; shown = null; start({ side }); };
+function paintHero() { const b = round, off = !!b || busy; $("hcoins").replaceChildren(...R.MARKETS.slice(0, 4).map(m => { const e = document.createElement("button"); e.textContent = m.id; e.setAttribute("aria-pressed", m.id === coin); e.disabled = !!b; e.onclick = () => { coin = m.id; shown = null; paint(); }; return e; }));
+  $("hgo").replaceChildren(...(chips < R.REFILL_AT && !b ? [btn("Take 1,000 chips", "", "", refill, busy)] : [btn("Green", num(stake) + " chips", b?.g === "candle" && b.pick.side === 1 ? "mine" : "", () => quick(1), off), btn("Red", num(stake) + " chips", "r" + (b?.g === "candle" && b.pick.side === -1 ? " mine" : ""), () => quick(-1), off)])); }
 const pick = () => game === "grid" ? { boxes } : game === "range" ? { ...range } : null;
 async function start(p) {
   if (round || busy) return; const q = { g: game, m: coin, stake, pick: p }; if (!R.clean(game, p)) return toast(game === "grid" ? "Pick a box first" : "That range is too wide to pay");
   if (R.cost(q) > chips) return toast("Not enough chips"); if (Date.now() - lastOk > 6000) return toast("Prices are paused. Try again in a moment.");
   if (tok) { busy = true; paint(); try { const j = await api({ op: "bet", state, ...q }); state = null; sync(j); round = { ...j.bet, live: true }; } catch (e) { toast(e.message); if (e.code === 409) await resume(); } busy = false; }
   else { round = { ...q, pick: R.clean(game, p), o: R.openAt(now()), u: unit(coin) }; chips -= R.cost(q); paintBal(); }
-  paint(); if (round && innerWidth < 981) $("chart").scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+  won = null; paint(); if (round && innerWidth < 981 && !$("v-game").hidden) $("chart").scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
 }
 async function cashOut() { if (!round || round.cash || busy || R.cashAt(now()) <= round.o) return; const t = now(); if (!round.live) { round.cash = t; return paint(); } round.cash = t; round.asked = 0; paint(); try { const j = await api({ op: "cash", id: round.id }); if (j.cash) round.cash = j.cash; if (j.result) end(j.result, j); } catch (e) { round && (round.cash = null); toast(e.message); paint(); } }
 async function refill() { if (tok) { busy = true; paint(); try { sync(await api({ op: "bet", state, g: "refill" })); } catch (e) { toast(e.message); if (e.code === 409) await resume(); } busy = false; } else { chips += R.START; refills++; paintBal(); } paint(); }
 function end(res, j) {
   if (!round) return; const b = round, name = id => R.MARKETS.find(m => m.id === id).id; round = null; shown = { b, res, till: Date.now() + 5000 }; if (j) sync(j); else { chips += res.pay; paintBal(); }
   const net = res.pay - R.cost(b), why = { green: "Closed green", red: "Closed red", flat: "Closed exactly flat", out: "Broke out of your range", held: "Stayed in your range", hit: b.g === "grid" ? "The price went through " + res.hits.filter(Boolean).length + (res.hits.filter(Boolean).length > 1 ? " boxes" : " box") : "Reached your target", stopped: "Hit the stop", neither: "Reached neither line", bust: "Went to zero", max: "Reached 10x", cashed: `Cashed out at ${res.x.toFixed(2)}x`, missed: "Missed every box" }[res.why];
-  say(`${why}. ${net > 0 ? `You won ${num(net)} chips` : net < 0 ? `You lost ${num(-net)} chips` : "Your chips are back"}`, net > 0 ? "win" : net < 0 ? "lose" : ""); boxes = []; paint(); if (tok) setTimeout(board, 11000);
+  say(`${why}. ${net > 0 ? `You won ${num(net)} chips` : net < 0 ? `You lost ${num(-net)} chips` : "Your chips are back"}`, net > 0 ? "win" : net < 0 ? "lose" : ""); if (net > 0) won = { ...shown, net }; boxes = []; paint(); if (tok) setTimeout(board, 11000);
 }
-let shown = null, asking = false;
+let shown = null, won = null, asking = false;
 async function step() { // runs four times a second
   if (round) {
     const f = feed.get(round.m), final = sec() - 1; let last = final; while (last > final - 6 && !f.has(last)) last--; const r = R.settle(round, f, last), t = head();
@@ -73,9 +77,9 @@ let hour = null;
 // ---- controls
 const btn = (t, x, c, f, dis) => { const b = document.createElement("button"); b.className = c; b.disabled = !!dis; const s = document.createElement("b"); s.textContent = t; b.append(s); if (x) { const i = document.createElement("span"); i.textContent = x; b.append(i); } b.onclick = f; return b; };
 function paint() {
-  const G = GAMES[game], b = round; $("gname").textContent = G.name; $("gtext").textContent = G.text; $("guest").hidden = !!tok; $("slabel").textContent = game === "grid" ? "Chips on each box" : "Chips on this round";
+  const G = GAMES[game], b = round; $("gname").textContent = G.name; $("gtext").textContent = G.text; $("guest").hidden = !!tok; $("young").hidden = !tok || grown; $("slabel").textContent = game === "grid" ? "Chips on each box" : "Chips on this round";
   $("stake").replaceChildren(...R.STAKES.map(v => { const x = document.createElement("button"); x.textContent = v; x.setAttribute("aria-pressed", v === (b ? b.stake : stake)); x.disabled = !!b; x.onclick = () => { stake = v; paint(); }; return x; }));
-  all("#coins button").forEach(x => x.setAttribute("aria-pressed", x.dataset.id === coin)); paintOpts(); paintPlay(); paintBoxes(); bars();
+  all("#coins button").forEach(x => x.setAttribute("aria-pressed", x.dataset.id === coin)); paintOpts(); paintPlay(); paintBoxes(); bars(); paintHero(); $("shareb").hidden = !won;
 }
 function paintOpts() {
   const o = $("opts"); o.replaceChildren(); if (game === "range") { const p = round?.pick || range;
@@ -100,8 +104,20 @@ function bars() { const t = Math.floor(head() / 15) * 15, v = []; for (let i = 1
 
 // ---- chart
 let cam = null; const cv = $("cv"), ctx = cv.getContext("2d"), calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const hc = $("hero"), hx = hc.getContext("2d"); let hcam = null;
+// the real 15-second candles, drawn as solid blocks. The last one is still forming, or is the player's own round.
+function drawHero() {
+  const w = hc.clientWidth, h = hc.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !h) return; if (hc.width !== Math.round(w * d) || hc.height !== Math.round(h * d)) { hc.width = Math.round(w * d); hc.height = Math.round(h * d); } const x = hx; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+  const b = round?.g === "candle" ? round : !round && shown?.b.g === "candle" ? shown.b : null, id = b ? b.m : coin, t = head(), end = b ? Math.min(t, R.endOf(b)) : t, o = b ? b.o : Math.floor(t / 15) * 15, tall = w < 600, n = tall ? 6 : 8, L = tall ? 18 : w * .47, W = w - L - (tall ? 18 : 40), step = W / n, bw = Math.min(58, step * .56), T = tall ? h - 205 : 50, B = h - (tall ? 40 : 62), C = [];
+  for (let i = n - 1; i >= 0; i--) { const a = o - i * 15, z = i ? a + 15 : Math.max(a, end), op = px(id, a), cl = i ? px(id, z) : smooth(id, z); if (!op || !cl) { C.push(null); continue; } let hi = Math.max(op, cl), lo = Math.min(op, cl); for (let s = a; s <= z; s++) { const v = px(id, s); if (v) { hi = Math.max(hi, v); lo = Math.min(lo, v); } } C.push({ op, cl, hi, lo }); }
+  const ok = C.filter(Boolean); if (!ok.length) return; let lo = Math.min(...ok.map(c => c.lo)), hi = Math.max(...ok.map(c => c.hi)); const pad = Math.max((hi - lo) * .06, hi * 5e-5); lo -= pad; hi += pad; if (!hcam || hcam.id !== id || calm) hcam = { id, lo, hi }; else { hcam.lo += (lo - hcam.lo) * .12; hcam.hi += (hi - hcam.hi) * .12; } const Y = v => B - (v - hcam.lo) / (hcam.hi - hcam.lo) * (B - T);
+  C.forEach((c, i) => { if (!c) return; const X = L + step * (i + .5), up = c.cl >= c.op, y = Math.min(Y(c.op), Y(c.cl)), bh = Math.max(8, Math.abs(Y(c.op) - Y(c.cl))), k = bw * .24, last = i === n - 1, [f, s, tp] = up ? ["#14c285", "#0b8f61", "#5fe3b3"] : ["#f0405a", "#b0203a", "#ff8797"];
+    x.globalAlpha = .28; x.fillStyle = "#050f4a"; x.beginPath(); x.ellipse(X, h - (tall ? 18 : 30), bw * .7, 7, 0, 0, 7); x.fill(); x.globalAlpha = 1; x.strokeStyle = "#e9eeff"; x.lineWidth = 4; x.lineCap = "round"; x.beginPath(); x.moveTo(X, Y(c.hi) - 3); x.lineTo(X, y); x.moveTo(X, y + bh); x.lineTo(X, Y(c.lo) + 3); x.stroke();
+    x.lineJoin = "round"; x.lineWidth = 3; const poly = (q, z) => { x.fillStyle = x.strokeStyle = z; x.beginPath(); q.forEach(([a, e], j) => j ? x.lineTo(a, e) : x.moveTo(a, e)); x.closePath(); x.fill(); x.stroke(); }, l = X - bw / 2, r = X + bw / 2, e = k * .5; poly([[l, y], [l - k, y - e], [l - k, y + bh - e], [l, y + bh]], s); poly([[l, y], [l - k, y - e], [r - k, y - e], [r, y]], tp); const g = x.createLinearGradient(l, y, r, y + bh); g.addColorStop(0, tp); g.addColorStop(.35, f); g.addColorStop(1, f); poly([[l, y], [r, y], [r, y + bh], [l, y + bh]], g);
+    if (last && b) { x.setLineDash([6, 7]); x.strokeStyle = "#fffb"; x.lineWidth = 2; x.beginPath(); x.moveTo(X - step * .75, Y(c.op)); x.lineTo(w, Y(c.op)); x.stroke(); x.setLineDash([]); } });
+}
 function draw() {
-  requestAnimationFrame(draw); if ($("v-game").hidden) return; const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  requestAnimationFrame(draw); if (!$("v-lobby").hidden) drawHero(); if ($("v-game").hidden) return; const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const x = ctx; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); const old = !round && shown?.b.m === coin && shown.b.g === game ? shown.b : null, b = round || old, t = head(), p = smooth(coin, t); if (!(p > 0)) return;
   const len = game === "cash" ? 12 : R.LEN[game], past = w < 420 ? 11 : w < 700 ? 16 : 36, o = b ? px(b.m, b.o) : NaN, open = o > 0 && t >= b.o, anchor = open ? o : p, u = b?.u || unit(coin), O = b ? b.o : t + R.WAIT + 1.4;
   const need = { candle: 1.3, grid: 2.45, cash: 2.1, range: Math.max(range.u, range.d) * R.STEP + .5, brk: 1 }[game] * (game === "brk" ? Math.max(R.STOP, R.ODDS.brk[b ? b.pick.x : far][0]) + .4 : 1); let H = need * u; const L0 = game === "cash" ? t - past - 10 : O - past; for (let s = Math.ceil(L0); s <= t; s++) { const v = px(coin, s); if (v) H = Math.max(H, Math.abs(v / anchor - 1) * 1.12); }
@@ -122,13 +138,27 @@ function draw() {
 function live() { if ($("v-lobby").hidden || !lastOk) return; $("live").innerHTML = R.MARKETS.map(m => { const e = Math.floor(head()), h = []; for (let t = e - 240; t <= e; t += 2) { const v = px(m.id, t); if (v) h.push(v); } if (h.length < 3) return ""; const a = Math.min(...h), z = Math.max(...h) || 1, d = (h.at(-1) / h[0] - 1) * 100, k = d < 0 ? "var(--down)" : "var(--up)"; return `<a href="#${game}" data-c="${m.id}"><span><b class="f">${m.id}</b><span class="dim sm">${money(h.at(-1))}</span></span><svg viewBox="0 0 ${h.length - 1} 44" preserveAspectRatio="none" aria-hidden="true"><polyline points="${h.map((v, j) => j + "," + (42 - (v - a) / (z - a || 1) * 40).toFixed(1)).join(" ")}" fill="none" stroke="${k}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><em style="color:${k}">${d < 0 ? "−" : "+"}${Math.abs(d).toFixed(2)}%</em></a>`; }).join(""); }
 const cell = (tag, t, c) => { const e = document.createElement(tag); e.textContent = t; if (c) e.className = c; return e; }, sign = v => (v > 0 ? "+" : v < 0 ? "−" : "") + num(Math.abs(v)); let boardT;
 async function board() {
-  clearTimeout(boardT); boardT = setTimeout(board, document.hidden ? 60000 : 20000); let j; try { const r = await fetch("/api/board"); if (!r.ok) return; j = await r.json(); } catch { return; }
+  clearTimeout(boardT); boardT = setTimeout(board, document.hidden ? 60000 : 10000); let j; try { const r = await fetch("/api/board"); if (!r.ok) return; j = await r.json(); } catch { return; }
   const sol = (j.pot?.sol || 0).toFixed(2) + " SOL"; $("pot").textContent = $("pot2").textContent = sol; if (j.pot?.share) all(".share").forEach(e => e.textContent = j.pot.share);
   $("count").textContent = j.players ? `${num(j.players)} ${j.players === 1 ? "player" : "players"} this hour` : "";
+  $("f1").textContent = (j.pot?.fees || 0).toFixed(2) + " SOL"; $("f2").textContent = sol; $("f3").textContent = (j.pot?.sum || 0).toFixed(2) + " SOL";
+  $("feed").replaceChildren(...(j.feed?.length ? j.feed.map(f => { const l = document.createElement("li"), n = f.pay - f.cost, b = cell("b", n > 0 ? `won ${num(n)}` : n < 0 ? `lost ${num(-n)}` : "even", ""); b.style.color = n > 0 ? "var(--up)" : n < 0 ? "var(--down)" : ""; l.append(cell("span", f.w === me ? "You" : short(f.w), "dim"), cell("span", `${GAMES[f.g]?.name || ""} on ${f.m}`), b); return l; }) : [cell("li", "Rounds show up here as they finish. Connect a wallet and yours will be the first.", "none")]));
   const none = t => { const l = cell("li", t); l.style.fontWeight = 500; return l; }; $("top3").replaceChildren(...(j.top.length ? j.top.slice(0, 3).map((p, i) => { const l = document.createElement("li"); l.append(cell("span", i + 1), cell("span", short(p.w)), cell("span", sign(p.v))); return l; }) : [none("No scores yet this hour. First place is open.")]));
   $("rows").replaceChildren(...(j.top.length ? j.top.map((p, i) => { const r = document.createElement("tr"); if (p.w === me) r.className = "me"; r.append(cell("td", i + 1), cell("td", p.w === me ? "You" : short(p.w)), cell("td", p.n), cell("td", sign(p.v), p.v > 0 ? "up" : p.v < 0 ? "dn" : "")); return r; }) : [(() => { const r = document.createElement("tr"), d = cell("td", "No scores yet this hour. First place is open."); d.colSpan = 4; d.style.textAlign = "left"; r.append(d); return r; })()]));
   const paid = (j.pot?.past || []).filter(p => p.sig); $("past").replaceChildren(...(paid.length ? paid.map(p => { const a = document.createElement("a"); a.href = "https://solscan.io/tx/" + encodeURIComponent(p.sig); a.target = "_blank"; a.rel = "noopener"; a.style.cssText = "display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--lift);font-weight:600"; a.append(cell("span", p.win.map(w => short(w.w)).join(", ")), cell("span", p.win.reduce((n, w) => n + w.sol, 0).toFixed(2) + " SOL")); return a; }) : [cell("p", "Every payout is listed here with its transaction.")]));
 }
+// ---- share card
+async function card() {
+  if (!won) return; const { b, res, net } = won, c = $("cc"), x = c.getContext("2d"), im = new Image(); im.src = "stage.webp"; await Promise.all([im.decode().catch(() => {}), document.fonts.load("800 90px Archivo"), document.fonts.load("600 30px Onest")]); x.fillStyle = "#2036d8"; x.fillRect(0, 0, 1200, 675); if (im.width) x.drawImage(im, 0, 0, im.height * 1200 / 675, im.height, 0, 0, 1200, 675);
+  const T = (s, X, Y, f, k = "#fff", st = "expanded") => { x.font = f; x.fontStretch = st; x.fillStyle = k; x.fillText(s, X, Y); }, f = feed.get(b.m), a = b.o - 22, z = Math.max(res.t, b.o + 4), P = []; for (let t = a; t <= z; t++) { const v = R.at(f, t); if (v) P.push([t, v]); }
+  if (P.length > 2) { const lo = Math.min(...P.map(p => p[1])), hi = Math.max(...P.map(p => p[1])), X = t => 60 + (t - a) / (z - a) * 1040, Y = v => 560 - (v - lo) / (hi - lo || 1) * 200; x.lineJoin = x.lineCap = "round"; const line = (q, k, w) => { x.strokeStyle = k; x.lineWidth = w; x.beginPath(); q.forEach(([t, v], i) => i ? x.lineTo(X(t), Y(v)) : x.moveTo(X(t), Y(v))); x.stroke(); }; line(P, "#ffffff66", 6); line(P.filter(p => p[0] >= b.o), "#3dffb5", 9); const e = P.at(-1); x.fillStyle = "#fff"; x.beginPath(); x.arc(X(e[0]), Y(e[1]), 13, 0, 7); x.fill(); }
+  T("Tickhouse", 60, 92, "800 38px Archivo"); T(`+${num(net)} chips`, 58, 222, "800 104px Archivo"); T(`${GAMES[b.g].name} on ${b.m}${b.g === "grid" ? "" : `, ${res.x.toFixed(2)}x`}`, 62, 282, "600 34px Onest", "#fff", "normal"); T("Call the next candle.", 60, 632, "600 28px Onest", "#fff", "normal"); x.textAlign = "right"; T(location.host, 1140, 632, "600 28px Onest", "#fff", "normal"); x.textAlign = "left"; $("card").showModal();
+}
+const png = () => new Promise(r => $("cc").toBlob(r, "image/png")), save = async () => { const u = URL.createObjectURL(await png()), a = document.createElement("a"); a.href = u; a.download = "tickhouse-win.png"; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+$("shareb").onclick = card; $("cclose").onclick = () => $("card").close(); $("csave").onclick = save;
+$("cpost").onclick = async () => { const t = `+${num(won.net)} chips on ${won.b.m} in ${GAMES[won.b.g].name}.\n\nFree to play, and the best players are paid in SOL every hour.`, u = "https://x.com/intent/post?text=" + encodeURIComponent(t) + "&url=" + encodeURIComponent(location.origin);
+  if (/iphone|ipad|android/i.test(navigator.userAgent) && navigator.canShare) { const f = new File([await png()], "tickhouse-win.png", { type: "image/png" }); if (navigator.canShare({ files: [f] })) return navigator.share({ files: [f], text: t + "\n" + location.origin }).catch(() => {}); }
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": png() })]); toast("Image copied. Paste it into the post."); } catch { await save(); toast("Image saved. Add it to the post."); } window.open(u, "_blank", "noopener"); };
 const chrome = () => { $("wallet").textContent = tok && me ? short(me) : "Connect"; $("wallet").title = tok ? "Disconnect" : ""; $("wallet").style.background = tok ? "var(--panel)" : ""; paint(); };
 function route() {
   let h = location.hash.slice(1) || "lobby"; if (!GAMES[h] && !["lobby", "board", "how"].includes(h)) h = "lobby";
@@ -137,5 +167,5 @@ function route() {
 }
 $("coins").replaceChildren(...R.MARKETS.map(m => { const b = cell("button", m.id); b.dataset.id = m.id; b.onclick = () => { if (round) return toast("Finish this round first"); coin = m.id; shown = null; paint(); }; return b; }), Object.assign(cell("span", "", "mc f"), { id: "price" }));
 $("live").addEventListener("click", e => { const a = e.target.closest("a"); if (a && !round) coin = a.dataset.c; }); $("wallet").onclick = $("wallet2").onclick = connect;
-const C = window.CFG || {}; if (C.x) { $("xlink").href = C.x; $("xlink").hidden = false; } if (C.ca) { $("ca").textContent = "CA " + short(C.ca); $("ca").hidden = false; $("buy").href = "https://raydium.io/launchpad/token/?mint=" + C.ca; $("buy").hidden = false; $("ca").onclick = () => navigator.clipboard.writeText(C.ca).then(() => toast("Contract address copied"), () => toast(C.ca)); }
-addEventListener("hashchange", route); paintBal(); chrome(); route(); poll(); resume(); board(); setInterval(step, 250); setInterval(live, 2000); setInterval(() => { if (!$("v-game").hidden) { bars(); if (!round && game === "cash") paintPlay(); } }, 5000); requestAnimationFrame(draw);
+const C = window.CFG || {}; if (C.x) { $("xlink").href = C.x; $("xlink").hidden = false; } if (C.ca) { $("ca").textContent = "CA " + short(C.ca); $("ca").hidden = false; $("buy").href = "https://raydium.io/launchpad/token/?mint=" + C.ca; $("buy").hidden = false; $("buy2").href = $("buy").href; $("buy2").hidden = false; $("ca").onclick = () => navigator.clipboard.writeText(C.ca).then(() => toast("Contract address copied"), () => toast(C.ca)); }
+addEventListener("hashchange", route); paintBal(); chrome(); route(); poll(); resume().then(age); board(); setInterval(step, 250); setInterval(live, 2000); setInterval(() => { if (!$("v-game").hidden) { bars(); if (!round && game === "cash") paintPlay(); } }, 5000); requestAnimationFrame(draw);

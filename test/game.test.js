@@ -4,6 +4,7 @@ const G = await import("../lib/game.js"), R = await import("../public/rules.js")
 const files = new Map(); G.io.blob = { read: async n => files.has(n) ? JSON.parse(files.get(n)) : null, write: async (n, d) => { files.set(n, JSON.stringify(d)); }, once: async (n, d) => files.has(n) ? false : (files.set(n, JSON.stringify(d)), true), names: async p => [...files.keys()].filter(k => k.startsWith(p)).sort() };
 let clock = 500000 * 36e5 + 6e5; G.io.now = () => clock; const T0 = 500000 * 3600; let dir = 1; const price = t => 100 * (1 + .0002 * Math.sin(t / 7)) + dir * Math.max(0, t - T0 - 600) * .006;
 G.io.feed = { recent: async (m, n = 300) => { const e = Math.floor(clock / 1000); return [e - n + 1, Array.from({ length: n }, (_, i) => price(e - n + 1 + i))]; }, span: async (m, a, b) => { const l = Math.min(b, Math.floor(clock / 1000) - 1); return R.toMap(a, Array.from({ length: Math.max(0, l - a + 1) }, (_, i) => price(a + i))); } };
+const aged = w => Array.from({ length: 20 }, () => ({ blockTime: clock / 1000 - (w === "W5" ? 1 : 30) * 86400 })); G.io.history = async w => aged(w);
 const q = (g, pick, stake = 100) => ({ g, m: "PENGU", stake, pick });
 test("a win pays out, and an old state can't be used again", async () => {
   const s0 = await G.me("A"); assert.equal(s0.chips, 1000); const b = await G.bet("A", s0.state, q("candle", { side: 1 })); assert.equal(b.chips, 900);
@@ -26,8 +27,8 @@ test("an empty player gets new chips and the score counts it", async () => {
   s = await G.bet("F", s.state, { g: "refill" }); assert.ok(s.chips >= 1000 && s.chips < 1025); assert.equal(s.refills, 1); assert.equal((await G.audit(G.hourOf(clock), "F")).v, s.chips - 2000); dir = 1;
 });
 test("the leaderboard and the payout", async () => {
-  clock = 500001 * 36e5 + 5e3; const base = T0 + 600; for (const [w, k] of [["W1", 12], ["W2", 11], ["W3", 10], ["W4", 3]]) { clock = 500001 * 36e5 + 5e3; let s = await G.me(w); for (let i = 0; i < k; i++) { const b = await G.bet(w, s.state, q("candle", { side: 1 })); clock += 25e3; s = await G.done(w, b.bet.id); } }
-  const h = 500001, top = await G.ranking(h); assert.deepEqual(top.map(x => x.w), ["W1", "W2", "W3", "W4"]); assert.equal(top[0].v, 12 * 92);
+  clock = 500001 * 36e5 + 5e3; const base = T0 + 600; for (const [w, k] of [["W1", 12], ["W2", 11], ["W3", 10], ["W4", 3], ["W5", 13]]) { clock = 500001 * 36e5 + 5e3; let s = await G.me(w); for (let i = 0; i < k; i++) { const b = await G.bet(w, s.state, q("candle", { side: 1 })); clock += 25e3; s = await G.done(w, b.bet.id); } }
+  const h = 500001, top = await G.ranking(h); assert.deepEqual(top.map(x => x.w), ["W5", "W1", "W2", "W3", "W4"]); assert.equal(top[1].v, 12 * 92); const feed = G.latest(await G.scores(h)); assert.equal(feed.length, 12); assert.deepEqual([feed[0].g, feed[0].m, feed[0].cost, feed[0].pay], ["candle", "PENGU", 100, 192]);
   // W2 hides a lost round by never settling it
   clock = (h + 1) * 36e5 - 6e4; const m = await G.me("W2"); dir = -1; await G.bet("W2", m.state, q("candle", { side: 1 }, 250)); clock = (h + 1) * 36e5 + 3e4;
   let sent = 0; const chain = { me: "POT", balance: async () => 1_010_000_000, canReceive: async w => w !== "W3", sign: async () => ({ sig: "SIG", wire: "", lvbh: 1 }), send: async () => { sent++; }, settle: async () => "paid" };

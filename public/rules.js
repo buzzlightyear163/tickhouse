@@ -1,7 +1,7 @@
 // The rules of every game. The server and the browser run this same file, so anyone can check a round.
 // Prices are one-second closes from OKX. The price used at second t is the average of the closes at t, t-1 and t-2.
 export const MARKETS = [["PENGU", "Pudgy Penguins"], ["FARTCOIN", "Fartcoin"], ["PEPE", "Pepe"], ["PUMP", "Pump.fun"], ["DOGE", "Dogecoin"], ["SOL", "Solana"]].map(([id, name]) => ({ id, name }));
-export const HOUR = 36e5, START = 1000, STAKES = [25, 50, 100, 250], WAIT = 3, MINROUNDS = 10, REFILL_AT = 25;
+export const HOUR = 36e5, START = 1000, STAKES = [25, 50, 100, 250], WAIT = 3, MINROUNDS = 10, MINAGE = 7, MINTX = 10, REFILL_AT = 25;
 // Breakout is made by tools/odds.py. Range and Grid are measured on nine hours of real PENGU, FARTCOIN and PEPE prices: .95 divided by the highest
 // chance on any of the three coins. One unit is the coin's typical 15-second move right now. 0 = not offered.
 export const ODDS = {"range": [[3.23, 2.41, 2.05, 1.84, 1.7, 1.61, 1.57, 1.54, 1.53, 1.51, 1.5], [2.41, 1.94, 1.7, 1.54, 1.45, 1.39, 1.35, 1.32, 1.31, 1.31, 1.3], [2.05, 1.7, 1.51, 1.38, 1.31, 1.26, 1.23, 1.2, 1.19, 1.19, 1.19], [1.84, 1.54, 1.38, 1.28, 1.21, 1.16, 1.14, 1.12, 1.12, 1.11, 1.11], [1.7, 1.45, 1.31, 1.21, 1.15, 1.1, 1.08, 1.07, 1.06, 1.05, 1.05], [1.61, 1.39, 1.26, 1.16, 1.1, 1.06, 0, 0, 0, 0, 0], [1.57, 1.35, 1.23, 1.14, 1.08, 0, 0, 0, 0, 0, 0], [1.54, 1.32, 1.2, 1.12, 1.07, 0, 0, 0, 0, 0, 0], [1.53, 1.31, 1.19, 1.12, 1.06, 0, 0, 0, 0, 0, 0], [1.51, 1.31, 1.19, 1.11, 1.05, 0, 0, 0, 0, 0, 0], [1.5, 1.3, 1.19, 1.11, 1.05, 0, 0, 0, 0, 0, 0]], "grid": [[0, 1.47, 2.03, 2.48], [3.1, 2.43, 2.64, 2.98], [14, 6.31, 4.81, 4.49], [25, 18, 11, 8.63], [25, 25, 25, 18]], "brk": [[0.5, 1.9, 0.004], [1.0, 2.53, 0.046], [2.0, 4.82, 0.209]]};
