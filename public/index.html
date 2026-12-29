@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Tickhouse</title><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Call the next candle. Five free games on live memecoin charts, with the best players paid in SOL every hour.">
-<meta property="og:title" content="Tickhouse"><meta property="og:description" content="Call the next candle. Five free games on live memecoin charts, with the best players paid in SOL every hour."><meta property="og:image" content="https://tickhouse.vercel.app/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Tickhouse"><meta property="og:description" content="Call the next candle. Five free games on live memecoin charts, with the best players paid in SOL every hour."><meta property="og:image" content="https://tickhouse-six.vercel.app/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg"><link rel="preload" href="archivo.woff2" as="font" crossorigin><link rel="stylesheet" href="style.css"></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="chip" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#3568ff"/><circle cx="20" cy="20" r="10.500" fill="none" stroke="#fff" stroke-width="2.500"/><path d="M20 3v6M20 31v6M3 20h6M31 20h6" stroke="#fff" stroke-width="4"/></symbol></defs></svg>
 
@@ -26,7 +26,7 @@
 <img src="hero.webp" alt="">
 <div class="say"><h1>Call the next candle.</h1><p>Five quick games on live memecoin charts. The chips are free. Every hour the best players are paid in SOL.</p><a class="btn" href="#candle">Play now</a></div></div>
 <div class="pot"><div><p class="dim">This hour's pot</p><b class="f" id="pot">0.00 SOL</b></div>
-<p class="sm">70% of the creator fees. The three players furthest ahead when the hour ends in <b id="left"></b> split it.</p>
+<p class="sm"><span class="share">70</span>% of the creator fees. The three players furthest ahead when the hour ends in <b id="left"></b> split it.</p>
 <ol id="top3"></ol><a class="btn" href="#board" style="background:var(--lift)">Leaderboard</a></div></div>
 
 <div class="hd"><h2>Games</h2><span class="dim sm" id="count"></span></div>
@@ -58,10 +58,10 @@
 <h2>Cash Out</h2><p>Go long or short with very high leverage. Your multiplier moves with every tick. Take it whenever you like, before it reaches zero. After 60 seconds it's cashed out for you, and 10x is the most it can pay. The price two seconds after you press is the one that counts.</p>
 <h2>Range</h2><p>Set a ceiling and a floor. If the price stays between them for 15 seconds you win, and a tighter range pays more.</p>
 <h2>Breakout</h2><p>Pick a direction and how far the price has to run. You win if it gets there before it falls back to your stop. If neither happens in 40 seconds you get your chips back.</p>
-<h2>The pot</h2><p>70% of the coin's creator fees go to the pot, and it's paid every hour. The ranking counts the chips you've won, minus any you were given. Out of chips? Take another 1,000 and keep playing, but they count against your score. A pot under 0.03 SOL moves to the next hour.</p>
+<h2>The pot</h2><p><span class="share">70</span>% of the coin's creator fees go to the pot, and it's paid every hour. The ranking counts the chips you've won, minus any you were given. Out of chips? Take another 1,000 and keep playing, but they count against your score. A pot under 0.03 SOL moves to the next hour.</p>
 <h2>Where the prices come from</h2><p>Each second's price is the average of the last three one-second closes on OKX's perpetual markets. Anyone can look up the same prices afterwards. A round opens three seconds after you press, so nobody can play on a price they've already seen.</p>
-<h2>The odds</h2><p>You always see the multiplier before you play. They were set by simulating 800,000 price paths and return about 95 of every 100 chips. How far apart the lines are depends on how much the coin has moved in the last few minutes.</p>
+<h2>The odds</h2><p>You always see the multiplier before you play. Next Candle, Breakout and Cash Out are set to give back about 95 of every 100 chips over time. Range and Grid are set from hours of real prices and give back a bit less, and the 25x boxes the least. How far apart the lines are depends on how much the coin has moved in the last few minutes.</p>
 <h2>Your wallet</h2><p>Connecting asks for a signature to prove the wallet is yours. It's free, it isn't a transaction, and Tickhouse never asks to move anything.</p></section>
-<footer class="links"><a href="#how">How it works</a><a href="#board">Leaderboard</a><a id="xlink" hidden target="_blank" rel="noopener">X</a><button id="ca" hidden></button></footer>
+<footer class="links"><a href="#how">How it works</a><a href="#board">Leaderboard</a><a id="buy" hidden target="_blank" rel="noopener">Buy on LaunchLab</a><a id="xlink" hidden target="_blank" rel="noopener">X</a><button id="ca" hidden></button></footer>
 </main></div><div id="toast" role="status" hidden></div>
 <script src="config.js"></script><script type="module" src="app.js"></script></body></html>
