@@ -85,3 +85,4 @@ label.sl{display:grid;gap:4px;font-size:14px;color:var(--dim)}label.sl b{color:v
 @media(max-width:480px){.bal .t{display:none}.rail a{width:42px}#boxes button{font-size:11px;border-radius:5px}.logo{letter-spacing:-.03em}}
 @media(max-width:360px){.logo{font-size:0}}
 .coins{gap:6px}.coins button{padding:0 13px;font-size:15px}@media(max-width:1250px){.coins button{padding:0 9px;font-size:14px}.coins .mc{font-size:20px}}
+@media(max-width:1250px){#boxes button{font-size:12px;letter-spacing:-.02em}}
