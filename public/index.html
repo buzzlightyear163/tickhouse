@@ -19,12 +19,12 @@
 
 <main>
 <header class="top"><a href="#lobby" class="logo f" aria-label="Tickhouse, lobby"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 1L33 13v17a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V13z" fill="#3568ff"/><path d="M17 9v19" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><rect x="12" y="14" width="10" height="10" rx="2" fill="#fff"/></svg>Tickhouse</a>
-<div class="bal" aria-label="Your free chips"><svg aria-hidden="true"><use href="#chip"/></svg><span id="bal">1,000</span></div><button class="btn" id="wallet">Connect</button></header>
+<div class="bal" aria-label="Your free chips"><svg aria-hidden="true"><use href="#chip"/></svg><span id="bal">1,000</span></div><button class="snd" id="snd" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button class="btn" id="wallet">Connect</button></header>
 
 <section id="v-lobby">
 <div class="hero"><div class="stage">
 <canvas id="hero" role="img" aria-label="Live candles"></canvas>
-<div class="say"><h1>Call the next candle.</h1><p>Five quick games on live memecoin charts. The chips are free. Every hour the best players are paid in SOL.</p><div class="quick"><div class="hcoins" id="hcoins"></div><div class="go" id="hgo"></div><p class="hmsg" id="hmsg" role="status"></p></div></div></div>
+<b class="pop f" id="hpop" aria-hidden="true"></b><div class="say"><h1>Call the next candle.</h1><p>Five quick games on live memecoin charts. The chips are free. Every hour the best players are paid in SOL.</p><div class="quick"><div class="hcoins" id="hcoins"></div><div class="go" id="hgo"></div><p class="hmsg" id="hmsg" role="status"></p></div></div></div>
 <div class="pot"><div><p class="dim">This hour's pot</p><b class="f" id="pot">0.00 SOL</b></div>
 <p class="sm"><span class="share">70</span>% of the creator fees. The three players furthest ahead when the hour ends in <b id="left"></b> split it.</p>
 <ol id="top3"></ol><a class="btn" href="#board" style="background:var(--lift)">Leaderboard</a></div></div>
@@ -48,7 +48,7 @@
 <div class="pay"><span class="dim" id="payl">If you win</span><b id="pay"></b></div>
 <div><p class="sm dim" style="margin-bottom:8px" id="lname"></p><div class="last" id="last"></div></div>
 <p class="sm dim" style="margin-top:auto">Chips are free. They can't be bought or cashed out.</p></div>
-<div class="view"><div class="coins" id="coins"></div><div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Live price chart"></canvas><div id="boxes" hidden></div><b class="x f" id="bigx" hidden></b></div><div class="msg" id="msg" role="status"></div><button class="btn share-b" id="shareb" hidden>Share this win</button></div></div>
+<div class="view"><div class="coins" id="coins"></div><div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Live price chart"></canvas><div id="boxes" hidden></div><b class="x f" id="bigx" hidden></b><b class="pop f" id="pop" aria-hidden="true"></b></div><div class="msg" id="msg" role="status"></div><button class="btn share-b" id="shareb" hidden>Share this win</button></div></div>
 <aside class="side"><section class="box"><div class="bh"><h3>Your session</h3><b class="f" id="snet">0</b></div><svg id="sline" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"></svg><dl><div><dt>Rounds</dt><dd id="srounds">0</dd></div><div><dt>Won</dt><dd id="swon">–</dd></div><div><dt>Best win</dt><dd id="sbest">–</dd></div></dl><ol id="smine"></ol></section>
 <section class="box grow"><div class="bh"><h3>This hour</h3><span class="dim" id="left3"></span></div><p class="potl"><span class="dim">Pot</span><b class="f" id="pot3">0.00 SOL</b></p><ol id="top5"></ol><h3 class="lr">Latest rounds</h3><ol id="feed2"></ol><a href="#board">See the full leaderboard</a></section></aside></div>
 <div class="under"><section class="how"><h2 id="hname"></h2><ol id="hsteps"></ol></section><section><h2>More games</h2><div class="more" id="more"></div></section></div></section>
