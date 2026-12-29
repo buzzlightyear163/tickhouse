@@ -11,7 +11,7 @@ let chips = R.START, refills = 0, round = null, state = null, tok = store.get("t
 
 // ---- prices
 const feed = new Map(R.MARKETS.map(m => [m.id, new Map()])); let skew = 0, fails = 0, lastOk = 0; const now = () => Date.now() + skew, sec = () => Math.floor(now() / 1000);
-const take = j => { const d = j.now - Date.now(); if (!lastOk || Math.abs(d - skew) > 2500) skew = d; lastOk = Date.now(); fails = 0; for (const id in j.m) { const [t0, c] = j.m[id], f = feed.get(id); if (!f) continue; c.forEach((v, i) => f.set(t0 + i, v)); if (f.size > 700) for (const k of f.keys()) if (k < t0 - 400) f.delete(k); } };
+const take = j => { const d = j.now - Date.now(), first = !lastOk; if (first || Math.abs(d - skew) > 2500) skew = d; lastOk = Date.now(); fails = 0; for (const id in j.m) { const [t0, c] = j.m[id], f = feed.get(id); if (!f) continue; c.forEach((v, i) => f.set(t0 + i, v)); if (f.size > 700) for (const k of f.keys()) if (k < t0 - 400) f.delete(k); } if (first) setTimeout(() => { paint(); live(); }); };
 const load = async q => { const r = await fetch("/api/px" + q); if (!r.ok) throw 0; take(await r.json()); };
 async function poll() { const gap = lastOk && Date.now() - lastOk > 9000; try { await load(!lastOk || gap ? "?long=1" : ""); } catch { fails++; } setTimeout(poll, Math.min(8000, 1000 * (1 + fails))); }
 const px = (id, t) => R.at(feed.get(id), t), head = () => now() / 1000 - 2.4; // drawn slightly behind, so the line never has to guess
